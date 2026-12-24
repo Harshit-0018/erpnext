@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 import frappe
+from frappe.translate import print_language
 from frappe.utils import nowdate
 
 from erpnext.accounts.doctype.budget.test_budget import make_budget, set_total_expense_zero
@@ -108,11 +109,13 @@ class TestBudgetVarianceReport(ERPNextTestSuite):
 		)
 		make_journal_entry(ACCOUNT, "_Test Bank - _TC", 50000, cost_center=COST_CENTER, submit=True)
 
-		row = self.report_row(self.run_report(period="Monthly"), COST_CENTER)
-		# totals roll up the per-month columns across the year
-		self.assertEqual(row["total_budget"], 120000)
-		self.assertEqual(row["total_actual"], 50000)
-		self.assertEqual(row["total_variance"], 70000)
+		for language in ("en", "fr"):
+			with self.subTest(language=language), print_language(language):
+				row = self.report_row(self.run_report(period="Monthly"), COST_CENTER)
+				# totals roll up the per-month columns across the year
+				self.assertEqual(row["total_budget"], 120000)
+				self.assertEqual(row["total_actual"], 50000)
+				self.assertEqual(row["total_variance"], 70000)
 
 	def test_no_budget_returns_no_rows(self):
 		# a dimension without any budget produces no report rows

@@ -296,7 +296,7 @@ def get_months_between(from_date, to_date):
 	current = from_date
 
 	while current <= to_date:
-		months.append(formatdate(current, "MMMM"))
+		months.append(current.strftime("%B"))
 		current = add_months(current, 1)
 
 	return months
